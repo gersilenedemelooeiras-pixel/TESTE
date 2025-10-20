@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo de Labirinto</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f0f0;
+            margin: 0;
+        }
+        #labirinto {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            border: 2px solid #000;
+            background-color: #fff;
+        }
+        .parede {
+            position: absolute;
+            background-color: #000;
+        }
+        #jogador {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: red;
+            border-radius: 50%;
+        }
+        #objetivo {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: green;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+
+<div id="labirinto">
+    <div id="jogador" style="top: 0; left: 0;"></div>
+    <div id="objetivo" style="top: 380px; left: 380px;"></div>
+    <div class="parede" style="top: 50px; left: 0; width: 400px; height: 20px;"></div>
+    <div class="parede" style="top: 100px; left: 100px; width: 20px; height: 300px;"></div>
+    <div class="parede" style="top: 200px; left: 0; width: 20px; height: 200px;"></div>
+    <div class="parede" style="top: 300px; left: 100px; width: 300px; height: 20px;"></div>
+    <div class="parede" style="top: 100px; left: 300px; width: 20px; height: 200px;"></div>
+</div>
+
+<script>
+    const jogador = document.getElementById('jogador');
+    const objetivo = document.getElementById('objetivo');
+    const labirinto = document.getElementById('labirinto');
+    let posX = 0;
+    let posY = 0;
+
+    document.addEventListener('keydown', (event) => {
+        const tecla = event.key;
+        const novoX = posX + (tecla === 'ArrowRight' ? 20 : tecla === 'ArrowLeft' ? -20 : 0);
+        const novoY = posY + (tecla === 'ArrowDown' ? 20 : tecla === 'ArrowUp' ? -20 : 0);
+
+        if (podeMover(novoX, novoY)) {
+            posX = novoX;
+            posY = novoY;
+            jogador.style.left = posX + 'px';
+            jogador.style.top = posY + 'px';
+            verificarObjetivo();
+        }
+    });
+
+    function podeMover(x, y) {
+        const paredes = document.querySelectorAll('.parede');
+        for (let parede of paredes) {
+            const rect = parede.getBoundingClientRect();
+            if (x < rect.right && x + 20 > rect.left && y < rect.bottom && y + 20 > rect.top) {
+                return false;
+            }
+        }
+        return x >= 0 && x <= 380 && y >= 0 && y <= 380; // Limites do labirinto
+    }
+
+    function verificarObjetivo() {
+        const jogadorRect = jogador.getBoundingClientRect();
+        const objetivoRect = objetivo.getBoundingClientRect();
+        if (jogadorRect.left < objetivoRect.right && jogadorRect.right > objetivoRect.left &&
+            jogadorRect.top < objetivoRect.bottom && jogadorRect.bottom > objetivoRect.top) {
+            alert('Você chegou ao objetivo!');
+            posX = 0;
+            posY = 0;
+            jogador.style.left = posX + 'px';
+            jogador.style.top = posY + 'px';
+        }
+    }
+</script>
+
+</body>
+</html>
